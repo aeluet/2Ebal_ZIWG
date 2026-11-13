@@ -19,6 +19,8 @@
         <a href="/">Hasiera</a>
         <a href="{{ route('partnerrak.index') }}">Partner-ak</a>
         <a href="{{ route('bezeroak.create') }}">Bezero berria</a>
+        <a href="{{ route('produktuak.index') }}">Produktuak</a>
+        <a href="{{ route('produktuak.create') }}">Produktu berria</a>
     </nav>
 
     <h1>@yield('izenburua')</h1>
