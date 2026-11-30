@@ -13,13 +13,9 @@ class OdooProduktuaController extends Controller
     // BilatuProduktuakRequest-ek iragazkiak balidatzen ditu Odoo-ri deitu aurretik.
     public function index(BilatuProduktuakRequest $request, OdooClient $odoo): View
     {
-        $domeinua = [];
-        if ($request->filled('bilatu')) {
-            $domeinua[] = ['name', 'ilike', $request->query('bilatu')];
-        }
-        if ($request->filled('gehienez')) {
-            $domeinua[] = ['list_price', '<=', (float) $request->query('gehienez')];
-        }
+        $bilatu = $request->query('bilatu');
+        $gehienez = $request->query('gehienez');
+        $domeinua = $this->iragazkiDomeinua($bilatu, $gehienez);
 
         try {
             $produktuak = $odoo->searchRead('product.product', $domeinua, ['name', 'default_code', 'list_price']);
@@ -33,5 +29,23 @@ class OdooProduktuaController extends Controller
         }
 
         return view('produktuak.index', ['produktuak' => $produktuak]);
+    }
+
+    // Iragazkietatik Odoo-ren domeinua eraiki. Baldintza bakoitza bere aldetik gehitzen da;
+    // Odoo-k AND gisa elkartzen ditu. Iragazkirik ez → produktu guztiak.
+    // gehienez (float): Odoo-ri zenbakia bidali behar zaio, ez '50' testua.
+    private function iragazkiDomeinua(?string $bilatu, ?string $gehienez): array
+    {
+        $domeinua = [];
+
+        if (filled($bilatu)) {
+            $domeinua[] = ['name', 'ilike', $bilatu];
+        }
+
+        if (filled($gehienez)) {
+            $domeinua[] = ['list_price', '<=', (float) $gehienez];
+        }
+
+        return $domeinua;
     }
 }
