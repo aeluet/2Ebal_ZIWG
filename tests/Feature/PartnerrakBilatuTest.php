@@ -22,4 +22,19 @@ class PartnerrakBilatuTest extends TestCase
         [$eskaera] = Http::recorded()->first();
         $this->assertSame([['name', 'ilike', 'acme']], $eskaera['domain']);
     }
+
+    public function test_bilatu_gabe_domeinu_hutsa_bidaltzen_dio_odoo_ri(): void
+    {
+        // Prestatu
+        Http::fake([
+            'odoo.test/*' => Http::response([]),
+        ]);
+
+        // Egin
+        $this->get('/partnerrak');
+
+        // Egiaztatu: iragazkirik gabe, orain arte bezala
+        [$eskaera] = Http::recorded()->first();
+        $this->assertSame([], $eskaera['domain']);
+    }
 }
