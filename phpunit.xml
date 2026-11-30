@@ -26,11 +26,16 @@
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
+        <env name="LOG_CHANNEL" value="null"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Odoo faltsua: testetan ez da inoiz benetako Odoo-rik ez benetako gakorik erabiltzen -->
+        <env name="ODOO_URL" value="http://odoo.test"/>
+        <env name="ODOO_DB" value="proba"/>
+        <env name="ODOO_API_KEY" value="gako-faltsua"/>
     </php>
 </phpunit>
