@@ -13,7 +13,7 @@ class OdooPartnerController extends Controller
     public function index(Request $request, OdooClient $odoo): View
     {
         $domeinua = [];
-        if ($request->has('bilatu')) {
+        if ($request->filled('bilatu')) {
             $domeinua = [['name', 'ilike', $request->query('bilatu')]];
         }
 
