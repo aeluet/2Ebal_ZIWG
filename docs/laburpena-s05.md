@@ -113,8 +113,8 @@ class PartnerrakOrriaTest extends TestCase
 ### 2. `tests/Feature/BezeroaSortuTest.php`
 
 **CSRF**: formularioak `@csrf` behar du nabigatzailean (bestela 419 "Page Expired"), baina testetan
-**ez** da tokenik bidali behar: Laravel-ek `VerifyCsrfToken` middleware-a automatikoki desaktibatzen du
-testak exekutatzean (`runningUnitTests()`). Horregatik `$this->post('/bezeroak', [...])` nahikoa da.
+**ez** da tokenik bidali behar: Laravel-ek CSRF middleware-a (Laravel 13-n `PreventRequestForgery`)
+automatikoki saltatzen du testak exekutatzean (`runningUnitTests()`). Horregatik `$this->post('/bezeroak', [...])` nahikoa da.
 
 `RefreshDatabase`: test bakoitza taula hutsarekin hasten da. Email bikoiztuaren testean, aurretiko
 bezeroa Factory-arekin sortzen da.
@@ -385,7 +385,7 @@ geratzen da `odoo_id`-rik gabe. Testak berehala harrapatzen du.
 - **`assertSessionHasErrors('izena')` vs `assertSessionHasErrors()`**: argumenturik gabe, edozein
   errorek pasatzen du; eremuaren izena jarri, zer egiaztatzen den argi izateko.
 - **`Http::assertNothingSent()` `Http::fake()` gabe**: fake-rik gabe Laravel-ek ez ditu deiak
-  grabatzen. Horregatik bide txarretako testek `Http::fake()` hutsa egiten dute "Prestatu"-n.
+  grabatzen, eta `assertNothingSent()`-ek beti pasatuko luke (ezer ez frogatuz). Horregatik bide txarretako testek `Http::fake()` hutsa egiten dute "Prestatu"-n.
 - **`RefreshDatabase` ahaztea** `BezeroaSortuTest`-en → "no such table: bezeroak" (SQLite memorian
   hutsik dago migraziorik gabe).
 - **`assertSee('Ane')`** HTMLa ihes eginda bilatzen du (`e()`); karaktere bereziak dituzten testuekin
