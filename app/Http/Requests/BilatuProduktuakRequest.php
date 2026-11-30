@@ -15,7 +15,7 @@ class BilatuProduktuakRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'gehienez' => ['nullable', 'numeric'],
+            'gehienez' => ['nullable', 'numeric', 'min:0'],
         ];
     }
 
@@ -23,6 +23,7 @@ class BilatuProduktuakRequest extends FormRequest
     {
         return [
             'gehienez.numeric' => 'Gehienezko prezioak zenbaki bat izan behar du.',
+            'gehienez.min' => 'Gehienezko prezioa ezin da negatiboa izan.',
         ];
     }
 }
