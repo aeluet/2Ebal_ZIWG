@@ -1,0 +1,25 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+// TDD: /partnerrak?bilatu=acme → Odoo-ri [['name', 'ilike', 'acme']] domeinua.
+class PartnerrakBilatuTest extends TestCase
+{
+    public function test_bilatu_testuarekin_izenaren_iragazkia_bidaltzen_dio_odoo_ri(): void
+    {
+        // Prestatu
+        Http::fake([
+            'odoo.test/*' => Http::response([]),
+        ]);
+
+        // Egin
+        $this->get('/partnerrak?bilatu=acme');
+
+        // Egiaztatu: Odoo-ri bidalitako domeinua
+        [$eskaera] = Http::recorded()->first();
+        $this->assertSame([['name', 'ilike', 'acme']], $eskaera['domain']);
+    }
+}
