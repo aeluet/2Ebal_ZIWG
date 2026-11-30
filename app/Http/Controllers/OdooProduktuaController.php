@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BilatuProduktuakRequest;
 use App\Services\Odoo\OdooClient;
 use App\Services\Odoo\OdooException;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class OdooProduktuaController extends Controller
 {
     // GET /produktuak: Odoo-ko produktuen zerrenda.
-    public function index(Request $request, OdooClient $odoo): View
+    // BilatuProduktuakRequest-ek iragazkiak balidatzen ditu Odoo-ri deitu aurretik.
+    public function index(BilatuProduktuakRequest $request, OdooClient $odoo): View
     {
         $domeinua = [];
         if ($request->filled('gehienez')) {
