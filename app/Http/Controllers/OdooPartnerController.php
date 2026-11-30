@@ -12,7 +12,8 @@ class OdooPartnerController extends Controller
     // GET /partnerrak: Odoo-ko partner-en zerrenda.
     public function index(Request $request, OdooClient $odoo): View
     {
-        $domeinua = $this->bilaketaDomeinua($request->query('bilatu'));
+        $bilatu = $request->query('bilatu');
+        $domeinua = $this->bilaketaDomeinua($bilatu);
 
         try {
             $partnerrak = $odoo->searchRead('res.partner', $domeinua, ['name', 'email', 'phone']);
@@ -21,11 +22,15 @@ class OdooPartnerController extends Controller
 
             return view('partnerrak.index', [
                 'partnerrak' => [],
+                'bilatu' => $bilatu,
                 'errorea' => 'Ezin izan dira partner-ak Odoo-tik kargatu. Saiatu berriro geroago.',
             ]);
         }
 
-        return view('partnerrak.index', ['partnerrak' => $partnerrak]);
+        return view('partnerrak.index', [
+            'partnerrak' => $partnerrak,
+            'bilatu' => $bilatu,
+        ]);
     }
 
     // Bilaketa-testutik Odoo-ren domeinua eraiki.
