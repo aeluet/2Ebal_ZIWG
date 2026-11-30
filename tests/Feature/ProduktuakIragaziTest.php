@@ -1,0 +1,25 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+// Zuk zeuk S6 (TDD): /produktuak?gehienez=50 → Odoo-ri [['list_price', '<=', 50]] domeinua.
+class ProduktuakIragaziTest extends TestCase
+{
+    public function test_gehienez_prezioarekin_prezioaren_iragazkia_bidaltzen_dio_odoo_ri(): void
+    {
+        // Prestatu
+        Http::fake([
+            'odoo.test/*' => Http::response([]),
+        ]);
+
+        // Egin
+        $this->get('/produktuak?gehienez=50');
+
+        // Egiaztatu: prezioa zenbaki gisa (50.0), ez testu gisa ('50')
+        [$eskaera] = Http::recorded()->first();
+        $this->assertSame([['list_price', '<=', 50.0]], $eskaera['domain']);
+    }
+}
