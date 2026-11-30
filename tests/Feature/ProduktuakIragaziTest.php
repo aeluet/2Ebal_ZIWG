@@ -63,4 +63,22 @@ class ProduktuakIragaziTest extends TestCase
         $erantzuna->assertSessionHasErrors('gehienez');
         Http::assertNothingSent();
     }
+
+    public function test_bilatu_eta_gehienez_batera_bi_iragazkiak_bidaltzen_dizkio_odoo_ri(): void
+    {
+        // Prestatu
+        Http::fake([
+            'odoo.test/*' => Http::response([]),
+        ]);
+
+        // Egin
+        $this->get('/produktuak?bilatu=sarrera&gehienez=50');
+
+        // Egiaztatu: bi baldintzak (Odoo-k AND gisa elkartzen ditu)
+        [$eskaera] = Http::recorded()->first();
+        $this->assertSame([
+            ['name', 'ilike', 'sarrera'],
+            ['list_price', '<=', 50.0],
+        ], $eskaera['domain']);
+    }
 }
