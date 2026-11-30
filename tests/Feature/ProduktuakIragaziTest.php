@@ -98,4 +98,21 @@ class ProduktuakIragaziTest extends TestCase
         $erantzuna->assertSee('name="gehienez"', false);
         $erantzuna->assertSee('value="50"', false);
     }
+
+    public function test_gehienez_okerraren_errore_mezua_produktuen_orrian_erakusten_da(): void
+    {
+        // Prestatu: birbideratu ondoren orriak Odoo-ri deituko dio (iragazkirik gabe)
+        Http::fake([
+            'odoo.test/*' => Http::response([]),
+        ]);
+
+        // Egin: produktuen orritik bidali, eta birbideraketari jarraitu
+        $erantzuna = $this->from(route('produktuak.index'))
+            ->followingRedirects()
+            ->get('/produktuak?gehienez=-5');
+
+        // Egiaztatu: gure mezua orrian
+        $erantzuna->assertStatus(200);
+        $erantzuna->assertSee('Gehienezko prezioa ezin da negatiboa izan.');
+    }
 }
