@@ -12,6 +12,7 @@
         <input type="number" step="0.01" min="0" id="gehienez" name="gehienez" value="{{ $gehienez }}">
 
         <button type="submit">Iragazi</button>
+        @error('gehienez') <br><span class="eremu-errorea">{{ $message }}</span> @enderror
     </form>
 
     @isset($errorea)
