@@ -52,4 +52,19 @@ class PartnerrakBilatuTest extends TestCase
         [$eskaera] = Http::recorded()->first();
         $this->assertSame([], $eskaera['domain']);
     }
+
+    public function test_bilaketa_inputak_idatzitako_testua_mantentzen_du(): void
+    {
+        // Prestatu
+        Http::fake([
+            'odoo.test/*' => Http::response([]),
+        ]);
+
+        // Egin
+        $erantzuna = $this->get('/partnerrak?bilatu=acme');
+
+        // Egiaztatu: formularioa orrian, eta inputean "acme" (false: HTMLa ihes egin gabe bilatu)
+        $erantzuna->assertSee('name="bilatu"', false);
+        $erantzuna->assertSee('value="acme"', false);
+    }
 }
