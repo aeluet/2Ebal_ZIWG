@@ -37,4 +37,17 @@ class ProduktuakIragaziTest extends TestCase
         [$eskaera] = Http::recorded()->first();
         $this->assertSame([], $eskaera['domain']);
     }
+
+    public function test_gehienez_ez_numerikoarekin_balidazio_errorea_eta_odoo_ri_ez_zaio_deitzen(): void
+    {
+        // Prestatu
+        Http::fake();
+
+        // Egin
+        $erantzuna = $this->get('/produktuak?gehienez=merkea');
+
+        // Egiaztatu: balidazio-errorea, eta Odoo-ri ez zaio ezer bidali
+        $erantzuna->assertSessionHasErrors('gehienez');
+        Http::assertNothingSent();
+    }
 }
