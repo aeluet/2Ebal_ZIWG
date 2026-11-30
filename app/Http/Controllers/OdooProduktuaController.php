@@ -24,11 +24,17 @@ class OdooProduktuaController extends Controller
 
             return view('produktuak.index', [
                 'produktuak' => [],
+                'bilatu' => $bilatu,
+                'gehienez' => $gehienez,
                 'errorea' => 'Ezin izan dira produktuak Odoo-tik kargatu. Saiatu berriro geroago.',
             ]);
         }
 
-        return view('produktuak.index', ['produktuak' => $produktuak]);
+        return view('produktuak.index', [
+            'produktuak' => $produktuak,
+            'bilatu' => $bilatu,
+            'gehienez' => $gehienez,
+        ]);
     }
 
     // Iragazkietatik Odoo-ren domeinua eraiki. Baldintza bakoitza bere aldetik gehitzen da;
