@@ -50,4 +50,17 @@ class ProduktuakIragaziTest extends TestCase
         $erantzuna->assertSessionHasErrors('gehienez');
         Http::assertNothingSent();
     }
+
+    public function test_gehienez_negatiboarekin_balidazio_errorea_eta_odoo_ri_ez_zaio_deitzen(): void
+    {
+        // Prestatu
+        Http::fake();
+
+        // Egin
+        $erantzuna = $this->get('/produktuak?gehienez=-5');
+
+        // Egiaztatu: -5 zenbakia da, baina prezio negatiborik ez dago
+        $erantzuna->assertSessionHasErrors('gehienez');
+        Http::assertNothingSent();
+    }
 }
