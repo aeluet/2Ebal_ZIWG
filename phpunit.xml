@@ -32,5 +32,9 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Odoo faltsua: testetan ez da inoiz benetako Odoo-rik ez benetako gakorik erabiltzen -->
+        <env name="ODOO_URL" value="http://odoo.test"/>
+        <env name="ODOO_DB" value="proba"/>
+        <env name="ODOO_API_KEY" value="gako-faltsua"/>
     </php>
 </phpunit>
