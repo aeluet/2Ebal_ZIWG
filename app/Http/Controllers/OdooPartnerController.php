@@ -4,15 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Services\Odoo\OdooClient;
 use App\Services\Odoo\OdooException;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class OdooPartnerController extends Controller
 {
     // GET /partnerrak: Odoo-ko partner-en zerrenda.
-    public function index(OdooClient $odoo): View
+    public function index(Request $request, OdooClient $odoo): View
     {
+        $domeinua = [];
+        if ($request->has('bilatu')) {
+            $domeinua = [['name', 'ilike', $request->query('bilatu')]];
+        }
+
         try {
-            $partnerrak = $odoo->searchRead('res.partner', [], ['name', 'email', 'phone']);
+            $partnerrak = $odoo->searchRead('res.partner', $domeinua, ['name', 'email', 'phone']);
         } catch (OdooException $e) {
             report($e); // logean gorde, xehetasunak ikusi ahal izateko
 
