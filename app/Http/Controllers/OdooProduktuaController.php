@@ -14,8 +14,11 @@ class OdooProduktuaController extends Controller
     public function index(BilatuProduktuakRequest $request, OdooClient $odoo): View
     {
         $domeinua = [];
+        if ($request->filled('bilatu')) {
+            $domeinua[] = ['name', 'ilike', $request->query('bilatu')];
+        }
         if ($request->filled('gehienez')) {
-            $domeinua = [['list_price', '<=', (float) $request->query('gehienez')]];
+            $domeinua[] = ['list_price', '<=', (float) $request->query('gehienez')];
         }
 
         try {

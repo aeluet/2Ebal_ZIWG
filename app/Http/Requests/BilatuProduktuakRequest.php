@@ -15,6 +15,7 @@ class BilatuProduktuakRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'bilatu' => ['nullable', 'string', 'max:255'],
             'gehienez' => ['nullable', 'numeric', 'min:0'],
         ];
     }
