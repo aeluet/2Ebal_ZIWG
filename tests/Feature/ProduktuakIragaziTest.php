@@ -81,4 +81,21 @@ class ProduktuakIragaziTest extends TestCase
             ['list_price', '<=', 50.0],
         ], $eskaera['domain']);
     }
+
+    public function test_iragazki_inputek_idatzitako_balioak_mantentzen_dituzte(): void
+    {
+        // Prestatu
+        Http::fake([
+            'odoo.test/*' => Http::response([]),
+        ]);
+
+        // Egin
+        $erantzuna = $this->get('/produktuak?bilatu=sarrera&gehienez=50');
+
+        // Egiaztatu: formularioa orrian, eta inputetan idatzitakoa (false: HTMLa ihes egin gabe bilatu)
+        $erantzuna->assertSee('name="bilatu"', false);
+        $erantzuna->assertSee('value="sarrera"', false);
+        $erantzuna->assertSee('name="gehienez"', false);
+        $erantzuna->assertSee('value="50"', false);
+    }
 }
