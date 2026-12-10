@@ -22,10 +22,13 @@ services:
       - "8000:8080"
 
   # Ilarako langilea. 3. astean aktibatzen da: docker compose --profile queue up -d
+  # Saiakerak eta itxaronaldiak Job-ean definitzen dira ($tries, $backoff), ez hemen.
+  # restart: queue:restart-ek worker-a gelditzen du; Docker-ek berriro abiarazten du (kode berriarekin).
   queue:
     <<: *laravel
     profiles: ["queue"]
-    command: php artisan queue:work --tries=3 --backoff=10
+    restart: unless-stopped
+    command: php artisan queue:work --verbose
 
   # Programatzailea. 4. astean aktibatzen da: docker compose --profile scheduler up -d
   scheduler:

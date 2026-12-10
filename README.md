@@ -119,3 +119,21 @@ docker compose stop queue                 # worker-a gelditu: Job-ak jobs taulan
 ```
 
 Worker-ik gabe, bezeroak `zain` geratzen dira betiko. Ikusi zerrenda: http://localhost:8000/bezeroak
+
+### Huts egiten duenean
+
+`SortuPartnerOdoon`-ek 3 saiakera egiten ditu (10 s eta 30 s-ko tarteekin). Hirurek huts egiten badute,
+bezeroa `huts` egoeran geratzen da, errorea log-ean (`storage/logs/laravel.log`) eta Job-a `failed_jobs`
+taulan. Bezeroen zerrendan **Berriz saiatu** botoia agertzen da.
+
+```bash
+docker compose exec app php artisan queue:failed       # huts egindako Job-ak
+docker compose exec app php artisan queue:retry all    # guztiak berriro ilarara
+docker compose exec app php artisan queue:flush        # failed_jobs hustu
+docker compose exec app php artisan queue:restart      # worker-a berrabiarazi
+```
+
+**Garrantzitsua:** worker-a prozesu luze bat da eta kodea eta `.env` abiatzean kargatzen ditu.
+Kodea edo `.env` aldatu ondoren, `queue:restart` (edo `docker compose restart queue`); bestela
+worker-ak bertsio zaharra exekutatzen jarraituko du.
+

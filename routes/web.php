@@ -13,3 +13,4 @@ Route::get('/partnerrak', [OdooPartnerController::class, 'index'])->name('partne
 Route::get('/bezeroak', [BezeroaController::class, 'index'])->name('bezeroak.index');
 Route::get('/bezeroak/sortu', [BezeroaController::class, 'create'])->name('bezeroak.create');
 Route::post('/bezeroak', [BezeroaController::class, 'store'])->name('bezeroak.store');
+Route::post('/bezeroak/{bezeroa}/berriz-saiatu', [BezeroaController::class, 'berrizSaiatu'])->name('bezeroak.berriz-saiatu');

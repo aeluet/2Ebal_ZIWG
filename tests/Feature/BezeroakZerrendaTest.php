@@ -28,4 +28,18 @@ class BezeroakZerrendaTest extends TestCase
         $erantzuna->assertSee('egoera-baieztatua');
         $erantzuna->assertSee('42');
     }
+
+    public function test_berriz_saiatu_botoia_huts_egoeran_dauden_bezeroetan_bakarrik_agertzen_da(): void
+    {
+        // Prestatu
+        Bezeroa::factory()->create(['egoera' => Bezeroa::BAIEZTATUA]);
+        $hutsa = Bezeroa::factory()->create(['egoera' => Bezeroa::HUTS, 'odoo_id' => null]);
+
+        // Egin
+        $erantzuna = $this->get('/bezeroak');
+
+        // Egiaztatu: botoi bakarra, huts dagoen bezeroarena
+        $erantzuna->assertSee(route('bezeroak.berriz-saiatu', $hutsa));
+        $this->assertSame(1, substr_count($erantzuna->getContent(), 'Berriz saiatu'));
+    }
 }
