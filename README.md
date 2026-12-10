@@ -159,3 +159,20 @@ erabiltzen, cron lerro bakar bat baizik:
 * * * * * cd /bidea/proiektura && php artisan schedule:run >> /dev/null 2>&1
 ```
 
+Huts egoeran ordubete baino gehiago daramaten bezeroak **orduro** berriro saiatzen dira
+(`bezeroak:berriz-saiatu`). Probatzeko: `php artisan schedule:test --name=bezeroak:berriz-saiatu`.
+
+## Email-a (Mailpit)
+
+Odoo-k bezero bat baieztatzen duenean, `SortuPartnerOdoon`-ek ongietorri-emaila bidaltzen dio
+(`OngietorriMezua`, ilaratik). Garapenean emailak ez dira benetan bidaltzen: **Mailpit**-ek
+harrapatzen ditu. Ikusi: http://localhost:8025
+
+`.env`-n (`.env.example`-n bezala):
+
+```
+MAIL_MAILER=smtp
+MAIL_HOST=mailpit
+MAIL_PORT=1025
+```
+

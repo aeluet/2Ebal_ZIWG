@@ -2,11 +2,13 @@
 
 namespace App\Jobs;
 
+use App\Mail\OngietorriMezua;
 use App\Models\Bezeroa;
 use App\Services\Odoo\OdooClient;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 // Bezero bat Odoo-n res.partner gisa sortzen du, ilaratik (atzeko planoan).
@@ -53,6 +55,9 @@ class SortuPartnerOdoon implements ShouldQueue
             'odoo_id' => $odooId,
             'egoera' => Bezeroa::BAIEZTATUA,
         ]);
+
+        // Odoo-k baietz esan du: ongietorri-emaila. OngietorriMezua ShouldQueue denez, ilaran geratzen da.
+        Mail::to($this->bezeroa->emaila)->send(new OngietorriMezua($this->bezeroa));
     }
 
     // Saiakera guztiek huts egin ondoren deitzen da (behin bakarrik).

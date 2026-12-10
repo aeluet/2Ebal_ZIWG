@@ -12,3 +12,7 @@ Artisan::command('inspire', function () {
 // withoutOverlapping(): aurrekoa oraindik martxan badago, ez abiarazi beste bat.
 // Klasean everyMinute() erabili, emaitza azkar ikusteko.
 Schedule::command('odoo:sinkronizatu-partnerrak')->everyFiveMinutes()->withoutOverlapping();
+
+// Ilara eta scheduler-a elkarrekin: huts egindako bezeroak orduro berriro saiatu.
+Schedule::command('bezeroak:berriz-saiatu')->hourly();
+

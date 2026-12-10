@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Jobs\SortuPartnerOdoon;
+use App\Mail\OngietorriMezua;
 use App\Models\Bezeroa;
 use App\Services\Odoo\OdooClient;
 use App\Services\Odoo\OdooException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
@@ -158,4 +160,49 @@ class SortuPartnerOdoonTest extends TestCase
         $this->assertDatabaseHas('bezeroak', ['id' => $bezeroa->id, 'egoera' => Bezeroa::BAIEZTATUA]);
         $erantzuna->assertSessionHas('errorea');
     }
+
+    public function test_odoo_k_baietz_esaten_badu_ongietorri_emaila_ilaran_uzten_da(): void
+    {
+        // Prestatu
+        Mail::fake();
+        Http::fake([
+            'odoo.test/json/2/res.partner/search_read' => Http::response([]),
+            'odoo.test/json/2/res.partner/create' => Http::response([42]),
+        ]);
+        $bezeroa = Bezeroa::factory()->create([
+            'emaila' => 'ane@antzokia.eus',
+            'odoo_id' => null,
+            'egoera' => Bezeroa::ZAIN,
+        ]);
+
+        // Egin
+        $this->exekutatu($bezeroa);
+
+        // Egiaztatu: ilaran (ShouldQueue), bezeroari zuzenduta
+        Mail::assertQueued(OngietorriMezua::class, function (OngietorriMezua $mezua) {
+            return $mezua->hasTo('ane@antzokia.eus');
+        });
+    }
+
+    public function test_odoo_k_huts_egiten_badu_ez_da_emailik_bidaltzen(): void
+    {
+        // Prestatu
+        Mail::fake();
+        Http::fake([
+            'odoo.test/*' => Http::failedConnection(),
+        ]);
+        $bezeroa = Bezeroa::factory()->create(['odoo_id' => null, 'egoera' => Bezeroa::ZAIN]);
+
+        // Egin: Job-ak huts egiten du (salbuespena)
+        try {
+            $this->exekutatu($bezeroa);
+        } catch (OdooException $e) {
+            // espero zen
+        }
+
+        // Egiaztatu
+        Mail::assertNothingQueued();
+        Mail::assertNothingSent();
+    }
 }
+
