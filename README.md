@@ -137,3 +137,25 @@ docker compose exec app php artisan queue:restart      # worker-a berrabiarazi
 Kodea edo `.env` aldatu ondoren, `queue:restart` (edo `docker compose restart queue`); bestela
 worker-ak bertsio zaharra exekutatzen jarraituko du.
 
+## Programatzailea (scheduler): Odoo → lokala
+
+`odoo:sinkronizatu-partnerrak` komandoak Odoo-ko partner-ak (emaila dutenak) bezero lokaletara
+ekartzen ditu. **Odoo da nagusia**: lokaleko datuak Odoo-koekin gainidazten dira. Programatuta
+dago 5 minuturo (`routes/console.php`).
+
+```bash
+docker compose exec app php artisan odoo:sinkronizatu-partnerrak   # eskuz, orain
+docker compose exec app php artisan schedule:list                  # zer dago programatuta eta noiz
+docker compose exec app php artisan schedule:test                  # programatutako ataza bat orain exekutatu
+docker compose --profile scheduler up -d                           # programatzailea piztu
+docker compose logs -f scheduler
+```
+
+`scheduler` edukiontziak `php artisan schedule:work` exekutatzen du: minuturo `schedule:run`
+abiarazten du, eta garaiz dauden atazak exekutatzen ditu. Ekoizpenean ez da `schedule:work`
+erabiltzen, cron lerro bakar bat baizik:
+
+```
+* * * * * cd /bidea/proiektura && php artisan schedule:run >> /dev/null 2>&1
+```
+
