@@ -3,54 +3,47 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\GordeBezeroaRequest;
+use App\Jobs\SortuPartnerOdoon;
 use App\Models\Bezeroa;
-use App\Services\Odoo\OdooClient;
-use App\Services\Odoo\OdooException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class BezeroaController extends Controller
 {
+    // GET /bezeroak: bezero lokalen zerrenda, bakoitza bere egoerarekin.
+    public function index(): View
+    {
+        return view('bezeroak.index', [
+            'bezeroak' => Bezeroa::latest()->get(),
+        ]);
+    }
+
     // GET /bezeroak/sortu: formularioa.
     public function create(): View
     {
         return view('bezeroak.create');
     }
 
-    // POST /bezeroak: bezeroa Odoo-n sortu eta lokalean gorde.
-    public function store(GordeBezeroaRequest $request, OdooClient $odoo): RedirectResponse
+    // POST /bezeroak: bezeroa orain gorde, Odoo-ra gero bidali (ilaratik).
+    public function store(GordeBezeroaRequest $request): RedirectResponse
     {
         // 1. Balidazioa: GordeBezeroaRequest-ek egiten du, metodoa exekutatu aurretik.
         $datuak = $request->validated();
 
-        // 2. Partner-a Odoo-n sortu. SINKRONOA: erabiltzaileak Odoo-ren erantzunaren zain dago.
-        try {
-            $odooId = $odoo->create('res.partner', [
-                'name' => $datuak['izena'],
-                'email' => $datuak['emaila'],
-                'phone' => $datuak['telefonoa'] ?? false,
-            ]);
-        } catch (OdooException $e) {
-            report($e);
+        // 2. Lokalean gorde, "zain" egoeran. Odoo-k ez du zertan piztuta egon.
+        $bezeroa = Bezeroa::create([
+            'izena' => $datuak['izena'],
+            'emaila' => $datuak['emaila'],
+            'telefonoa' => $datuak['telefonoa'] ?? null,
+            'egoera' => Bezeroa::ZAIN,
+        ]);
 
-            return back()
-                ->withInput()
-                ->with('errorea', 'Ezin izan da bezeroa Odoo-n sortu. Saiatu berriro geroago.');
-        }
+        // 3. Odoo-ra bidaltzeko lana ilaran utzi. Worker-ak egingo du.
+        SortuPartnerOdoon::dispatch($bezeroa);
 
-        // 3. Lokalean gorde, Odoo-ren id-arekin.
-        Bezeroa::updateOrCreate(
-            ['emaila' => $datuak['emaila']],
-            [
-                'izena' => $datuak['izena'],
-                'telefonoa' => $datuak['telefonoa'] ?? null,
-                'odoo_id' => $odooId,
-            ],
-        );
-
-        // 4. Flash mezua eta birbideraketa.
+        // 4. Berehala erantzun.
         return redirect()
-            ->route('partnerrak.index')
-            ->with('arrakasta', "{$datuak['izena']} bezeroa sortu da (Odoo id: {$odooId}).");
+            ->route('bezeroak.index')
+            ->with('arrakasta', "{$bezeroa->izena} bezeroa gorde da. Odoo-ra bidaltzen ari gara.");
     }
 }

@@ -12,12 +12,17 @@
         .errorea { background: #fde8e8; border: 1px solid #e0a0a0; padding: .75rem; border-radius: 4px; }
         .arrakasta { background: #e6f6e6; border: 1px solid #9c9; padding: .75rem; border-radius: 4px; }
         .eremu-errorea { color: #b00; font-size: .9rem; }
+        /* Bezeroaren egoera: zain (laranja), baieztatua (berdea), huts (gorria) */
+        .egoera-zain { color: #b36b00; font-weight: bold; }
+        .egoera-baieztatua { color: #1a7f1a; font-weight: bold; }
+        .egoera-huts { color: #b00; font-weight: bold; }
     </style>
 </head>
 <body>
     <nav>
         <a href="/">Hasiera</a>
         <a href="{{ route('partnerrak.index') }}">Partner-ak</a>
+        <a href="{{ route('bezeroak.index') }}">Bezeroak</a>
         <a href="{{ route('bezeroak.create') }}">Bezero berria</a>
     </nav>
 

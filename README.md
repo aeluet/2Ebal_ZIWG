@@ -106,3 +106,16 @@ docker compose start odoo
 docker compose down                       # dena gelditu (datuak mantentzen dira)
 docker compose down -v                    # dena ezabatu, datuak barne
 ```
+
+## Ilara (queue): 3. astetik aurrera
+
+Bezero berriak lokalean gordetzen dira berehala (`zain` egoeran), eta Odoo-ra **ilaratik** bidaltzen
+dira, `SortuPartnerOdoon` Job-arekin. Ilara `database` motakoa da (`jobs` taula).
+
+```bash
+docker compose --profile queue up -d      # queue worker-a piztu
+docker compose logs -f queue              # Job-ak exekutatzen ikusi (RUNNING / DONE / FAIL)
+docker compose stop queue                 # worker-a gelditu: Job-ak jobs taulan geratzen dira
+```
+
+Worker-ik gabe, bezeroak `zain` geratzen dira betiko. Ikusi zerrenda: http://localhost:8000/bezeroak

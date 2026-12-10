@@ -3,10 +3,6 @@
 @section('izenburua', 'Bezero berria')
 
 @section('edukia')
-    @if (session('errorea'))
-        <p class="errorea">{{ session('errorea') }}</p>
-    @endif
-
     <form method="POST" action="{{ route('bezeroak.store') }}">
         @csrf
 
