@@ -1,0 +1,143 @@
+# Bergarako Antzokia ↔ Odoo: produkzio-ingurunea (AWS EC2).
+#
+# Garapeneko docker-compose.yml-ren aldean:
+#   - Kodea irudiaren barruan dago (Dockerfile.prod), ez bolumen gisa muntatuta.
+#   - queue eta scheduler beti martxan, profilik gabe.
+#   - restart: unless-stopped zerbitzu guztietan (EC2-a berrabiaraztean ere bai).
+#   - MySQL eta Odoo EZ daude Internetera irekita (127.0.0.1 edo portu gabe).
+#   - Mailpit ez dago: produkzioan benetako SMTP bat (adib. Amazon SES) .env-n.
+#   - Pasahitzak .env-tik; ez dago balio lehenetsirik (hutsik badaude, errorea).
+#
+# EC2-n (Ubuntu, gutxienez t3.medium: Odoo + MySQL + Postgres ~3 GB RAM):
+#   git clone ... && cd ...
+#   cp .env.example .env            # eta editatu (ikus behean)
+#   docker compose -f docker-compose.prod.yml up -d --build
+#   docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
+#   docker compose -f docker-compose.prod.yml exec app php artisan optimize
+#
+# Odoo-ren datu-basea (lehen aldian bakarrik; demo daturik gabe). bin/odoo-hasieratu.sh
+# garapenerako da: odoo.conf-eko pasahitza erabiltzen du eta demo datuak kargatzen ditu.
+#   docker compose -f docker-compose.prod.yml exec -T odoo sh -c \
+#     'odoo -c /etc/odoo/odoo.conf --db_password="$PASSWORD" -d antzokia -i contacts,product --stop-after-init --no-http'
+#   Gero, tunel bidez sartu (admin / admin) eta ALDATU admin-en pasahitza berehala.
+#
+# Kode berria hedatzeko:
+#   git pull && docker compose -f docker-compose.prod.yml up -d --build
+#   docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
+#   docker compose -f docker-compose.prod.yml exec app php artisan optimize
+#
+# .env-n gutxienez:
+#   APP_ENV=production  APP_DEBUG=false  APP_URL=http://<EC2-ren IP edo domeinua>
+#   APP_KEY=base64:...  (php artisan key:generate --show)
+#   DB_PASSWORD=...  ODOO_DB_PASSWORD=...  ODOO_API_KEY=...
+#   MAIL_HOST=... MAIL_PORT=587 MAIL_USERNAME=... MAIL_PASSWORD=...
+#
+# Odoo-ren interfazea (API gakoa sortzeko) SSH tunel bidez:
+#   ssh -L 8069:localhost:8069 ubuntu@<EC2-ren IP>   →   http://localhost:8069
+
+# Proiektu-izen propioa: lokalean probatuz gero, garapeneko edukiontziak eta
+# bolumenak ez dira zapaltzen.
+name: antzokia-prod
+
+x-laravel: &laravel
+  build:
+    context: .
+    dockerfile: Dockerfile.prod
+  image: antzokia-app:prod
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    APP_ENV: production
+    APP_DEBUG: "false"
+  volumes:
+    # storage/ (logak, cachea, fitxategiak) iraunkorra; app, queue eta scheduler-ek partekatzen dute.
+    - storage:/var/www/html/storage
+  depends_on:
+    mysql:
+      condition: service_healthy
+    odoo:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *laravel
+    ports:
+      # EC2-ren Security Group-ean 80 portua ireki (eta 22 SSH-rako, zure IPrako bakarrik).
+      - "80:8080"
+
+  queue:
+    <<: *laravel
+    # app-ek lehenengo hasieratzen du storage bolumena (aldi berean eginda, "file exists" errorea).
+    depends_on:
+      app:
+        condition: service_started
+    command: php artisan queue:work --verbose
+
+  scheduler:
+    <<: *laravel
+    # app-ek lehenengo hasieratzen du storage bolumena (aldi berean eginda, "file exists" errorea).
+    depends_on:
+      app:
+        condition: service_started
+    command: php artisan schedule:work
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "${DB_DATABASE:-antzokia}"
+      MYSQL_USER: "${DB_USERNAME:-antzokia}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD falta da .env-n}"
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD falta da .env-n}"
+    # Portu gabe: app-ek barne-saretik erabiltzen du (mysql:3306).
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  odoo:
+    image: odoo:19
+    restart: unless-stopped
+    depends_on:
+      odoo-db:
+        condition: service_healthy
+    environment:
+      # Irudiaren entrypoint-ak --db_password gisa pasatzen dio Odoo-ri.
+      # Horregatik odoo.prod.conf-ek EZ du db_password-ik (izanez gero, aldagai hau ez litzateke erabiliko).
+      PASSWORD: "${ODOO_DB_PASSWORD:?ODOO_DB_PASSWORD falta da .env-n}"
+    ports:
+      # EC2-tik bakarrik (SSH tunela). Laravel-ek barne-saretik: http://odoo:8069
+      - "127.0.0.1:8069:8069"
+    volumes:
+      # Produkzioko konfigurazioa: pasahitzik gabe eta datu-baseen kudeatzailea desgaituta.
+      - ./odoo/odoo.prod.conf:/etc/odoo/odoo.conf:ro
+      - odoo-data:/var/lib/odoo
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8069/web/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  odoo-db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: "${ODOO_DB_PASSWORD:?ODOO_DB_PASSWORD falta da .env-n}"
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  storage:
+  mysql-data:
+  odoo-data:
+  odoo-db-data:

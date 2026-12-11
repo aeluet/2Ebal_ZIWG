@@ -1,0 +1,27 @@
+FROM node:22-alpine AS assets
+WORKDIR /app
+COPY . .
+RUN npm install && npm run build
+
+FROM php:8.5-apache
+WORKDIR /var/www/html
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git unzip libzip-dev libicu-dev \
+    && docker-php-ext-install pdo_mysql zip intl bcmath \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
+    && sed -ri 's!Listen 80$!Listen 8080!' /etc/apache2/ports.conf \
+    && sed -ri 's!<VirtualHost \*:80>!<VirtualHost *:8080>!' /etc/apache2/sites-available/000-default.conf \
+    && a2enmod rewrite
+
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader 
+
+COPY --chown=www-data:www-data . .
+COPY --from=assets /app/public/build ./public/build
+RUN composer dump-autoload --optimize && php artisan package:discover
+USER www-data
