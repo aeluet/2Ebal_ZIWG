@@ -26,3 +26,7 @@ ENV HOME=/tmp
 
 WORKDIR /var/www/html
 EXPOSE 8080
+
+COPY . .
+RUN composer install --no-dev --optimize-autoloader --no-interaction \
+    && chown -R www-data:www-data storage bootstrap/cache
