@@ -1,0 +1,43 @@
+# .github/workflows/deploy.yml
+# Bergarako Antzokia: git push → build → Docker Hub → EC2
+#
+# GitHub-en behar dira (Settings → Secrets and variables → Actions):
+#   Variable: DOCKERHUB_USERNAME
+#   Secrets:  DOCKERHUB_TOKEN (Read & Write) · EC2_HOST (IP publikoa) · EC2_SSH_KEY (labsuser.pem osoa)
+# EC2-n: ~/antzokia/.env fitxategiak TAG=... lerro bat izan behar du.
+
+name: Eraiki eta hedatu
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/antzokia-app:${{ github.sha }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd ~/antzokia
+            sed -i "s/^TAG=.*/TAG=${{ github.sha }}/" .env
+            docker compose pull app
+            docker compose up -d
+            docker compose exec -T app php artisan migrate --force
