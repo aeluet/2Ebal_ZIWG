@@ -7,7 +7,7 @@
         <p class="errorea">{{ session('errorea') }}</p>
     @endif
 
-    <p><a href="{{ route('bezeroak.create') }}">+ Bezero berria</a></p>
+    <p><a href="{{ route('bezeroak.create') }}">Bezeroa sortu</a></p>
 
     <table>
         <thead>
